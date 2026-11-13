@@ -403,3 +403,4 @@ FodyWeavers.xsd
 *.keystore
 release.properties
 notes0.md
+publish.cmd

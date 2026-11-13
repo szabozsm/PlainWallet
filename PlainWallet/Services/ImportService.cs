@@ -9,7 +9,7 @@ namespace PlainWallet.Services;
 
 public class ImportService
 {
-
+        private static readonly SemaphoreSlim ImportLock = new(1, 1);
         private readonly IServiceProvider _services;
         public ImportService(IServiceProvider services)
         {
@@ -40,13 +40,30 @@ public class ImportService
                 if (string.IsNullOrWhiteSpace(json))
                         return -1;
 
+                await ImportLock.WaitAsync();
+                try
+                {
+                        var cardCount = await Task.Run(() => ImportDataCore(json));
+                        if (cardCount >= 0)
+                                await CardStore.RefreshFromDatabaseAsync();
+
+                        return cardCount;
+                }
+                finally
+                {
+                        ImportLock.Release();
+                }
+        }
+
+        private int ImportDataCore(string json)
+        {
                 var importData = JsonSerializer.Deserialize<ImportedData>(json, new JsonSerializerOptions
                 {
                         PropertyNameCaseInsensitive = true,
                         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
                 });
 
-                int CardCount = 0;
+                var cardCount = 0;
                 if (importData?.Cards != null)
                 {
                         using var innerScope0 = _services.CreateScope();
@@ -58,9 +75,8 @@ public class ImportService
                                 var tracked = db.Cards.Local.FirstOrDefault(x => x.Id == card.Id) ?? db.Cards.Find(card.Id);
                                 if (tracked == null)
                                 {
-                                        db.Cards.Attach(card);
-                                        db.Entry(card).State = Microsoft.EntityFrameworkCore.EntityState.Added;
-                                        CardCount++;
+                                        db.Cards.Add(card);
+                                        cardCount++;
                                 }
                                 else
                                 {
@@ -68,17 +84,13 @@ public class ImportService
                                             (card.JsonLastChanged == tracked.LastChanged && HasCardDataChanged(card, tracked)))
                                         {
                                                 db.Entry(tracked).CurrentValues.SetValues(card);
-                                                CardCount++;
+                                                cardCount++;
                                         }
                                 }
                         }
 
-                        await db.SaveChangesAsync();
-
-                        // Refresh the CardStore to update the UI
-                        CardStore.RefreshFromDatabase();
-
-                        return CardCount;
+                        db.SaveChanges();
+                        return cardCount;
                 }
                 return -1;
         }
@@ -112,6 +124,12 @@ public class ImportService
                         return;
                 }
 
+                if (SettingsStore.UseJsonStorage)
+                {
+                        await UploadJsonStorageData();
+                        return;
+                }
+
                 try
                 {
                         var data = GetDataToExport();
@@ -133,6 +151,12 @@ public class ImportService
                 if (SettingsStore.UseJsonBin)
                 {
                         await DownloadJsonBinData();
+                        return;
+                }
+
+                if (SettingsStore.UseJsonStorage)
+                {
+                        await DownloadJsonStorageData();
                         return;
                 }
 
@@ -214,6 +238,66 @@ public class ImportService
                 catch (Exception ex)
                 {
                         await Toast.Make($"Failed to download data from jsonbin.io: {ex.Message}", ToastDuration.Long).Show();
+                }
+        }
+
+        private async Task UploadJsonStorageData()
+        {
+                try
+                {
+                        var client = _services.GetRequiredService<JsonStorageClient>();
+                        var data = GetDataToExport();
+                        if (string.IsNullOrWhiteSpace(SettingsStore.JsonStorageUserId) ||
+                            string.IsNullOrWhiteSpace(SettingsStore.JsonStorageItemId))
+                        {
+                                var resourceIds = await client.CreateAsync(
+                                        data,
+                                        SettingsStore.JsonStorageApiKey);
+                                SettingsStore.JsonStorageUserId = resourceIds.UserId;
+                                SettingsStore.JsonStorageItemId = resourceIds.ItemId;
+                                await SettingsStore.SaveAsync();
+                        }
+                        else
+                        {
+                                await client.UpdateAsync(
+                                        data,
+                                        SettingsStore.JsonStorageUserId,
+                                        SettingsStore.JsonStorageItemId,
+                                        SettingsStore.JsonStorageApiKey);
+                        }
+                }
+                catch (Exception ex)
+                {
+                        await Toast.Make($"Failed to upload data to JsonStorage.net: {ex.Message}", ToastDuration.Long).Show();
+                }
+        }
+
+        private async Task DownloadJsonStorageData()
+        {
+                try
+                {
+                        var client = _services.GetRequiredService<JsonStorageClient>();
+                        if (string.IsNullOrWhiteSpace(SettingsStore.JsonStorageUserId) ||
+                            string.IsNullOrWhiteSpace(SettingsStore.JsonStorageItemId))
+                        {
+                                var resourceIds = await client.CreateAsync(
+                                        GetDataToExport(),
+                                        SettingsStore.JsonStorageApiKey);
+                                SettingsStore.JsonStorageUserId = resourceIds.UserId;
+                                SettingsStore.JsonStorageItemId = resourceIds.ItemId;
+                                await SettingsStore.SaveAsync();
+                                return;
+                        }
+
+                        var json = await client.GetAsync(
+                                SettingsStore.JsonStorageUserId,
+                                SettingsStore.JsonStorageItemId,
+                                SettingsStore.JsonStorageApiKey);
+                        await ImportData(json);
+                }
+                catch (Exception ex)
+                {
+                        await Toast.Make($"Failed to download data from JsonStorage.net: {ex.Message}", ToastDuration.Long).Show();
                 }
         }
 

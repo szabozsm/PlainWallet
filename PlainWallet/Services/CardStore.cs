@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Maui.ApplicationModel;
 using PlainWallet.Data;
 using PlainWallet.Models;
 
@@ -13,24 +15,22 @@ namespace PlainWallet.Services;
 public static class CardStore
 {
     public static ObservableCollection<MembershipCard> Cards { get; } = new();
+    public static event EventHandler? CardsRefreshed;
+    public static bool IsReplacingCards { get; private set; }
     private static IServiceProvider _services = null!;
 
-    public static void Initialize(IServiceProvider services)
+    public static async Task InitializeAsync(IServiceProvider services)
     {
         _services = services;
-        using var scope = _services.CreateScope();
-        var ctx = scope.ServiceProvider.GetRequiredService<CardDbContext>();
-        ctx.Database.EnsureCreated();
-
-        Cards.Clear();
-        foreach (var c in ctx.Cards.ToList())
+        List<MembershipCard> cards;
+        using (var scope = _services.CreateScope())
         {
-            Cards.Add(c);
-            SubscribeCard(c);
+            var ctx = scope.ServiceProvider.GetRequiredService<CardDbContext>();
+            await ctx.Database.EnsureCreatedAsync();
+            cards = await ctx.Cards.ToListAsync();
         }
 
-        Cards.CollectionChanged += OnCardsChanged;
-
+        await MainThread.InvokeOnMainThreadAsync(() => ReplaceCards(cards));
     }
 
     private async static void OnCardsChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -52,9 +52,9 @@ public static class CardStore
                     if (tracked != null) innerCtx.Cards.Remove(tracked);
                 }
             }
-            innerCtx.SaveChanges();
+            await innerCtx.SaveChangesAsync();
 
-            if (SettingsStore.UseExtendsClass || SettingsStore.UseJsonBin)
+            if (SettingsStore.UseExtendsClass || SettingsStore.UseJsonBin || SettingsStore.UseJsonStorage)
             {
                 var importService = _services.GetRequiredService<ImportService>();
                 await importService.UploadData();
@@ -72,19 +72,38 @@ public static class CardStore
         }
     }
 
-    public static void RefreshFromDatabase()
+    public static async Task RefreshFromDatabaseAsync()
     {
-        using var scope = _services.CreateScope();
-        var ctx = scope.ServiceProvider.GetRequiredService<CardDbContext>();
-
-        Cards.CollectionChanged -= OnCardsChanged;
-        Cards.Clear();
-        foreach (var c in ctx.Cards.ToList())
+        List<MembershipCard> cards;
+        using (var scope = _services.CreateScope())
         {
-            Cards.Add(c);
-            SubscribeCard(c);
+            var ctx = scope.ServiceProvider.GetRequiredService<CardDbContext>();
+            cards = await ctx.Cards.ToListAsync();
         }
-        Cards.CollectionChanged += OnCardsChanged;
+
+        await MainThread.InvokeOnMainThreadAsync(() => ReplaceCards(cards));
+    }
+
+    private static void ReplaceCards(IEnumerable<MembershipCard> cards)
+    {
+        IsReplacingCards = true;
+        try
+        {
+            Cards.CollectionChanged -= OnCardsChanged;
+            Cards.Clear();
+            foreach (var card in cards)
+            {
+                Cards.Add(card);
+                SubscribeCard(card);
+            }
+            Cards.CollectionChanged += OnCardsChanged;
+        }
+        finally
+        {
+            IsReplacingCards = false;
+        }
+
+        CardsRefreshed?.Invoke(null, EventArgs.Empty);
     }
 
     private static void SubscribeCard(MembershipCard card)
@@ -139,7 +158,7 @@ public static class CardStore
 
         await ctx.SaveChangesAsync();
 
-        if (SettingsStore.UseExtendsClass || SettingsStore.UseJsonBin)
+        if (SettingsStore.UseExtendsClass || SettingsStore.UseJsonBin || SettingsStore.UseJsonStorage)
         {
             var importService = scope.ServiceProvider.GetRequiredService<ImportService>();
             await importService.UploadData();

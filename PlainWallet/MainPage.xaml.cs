@@ -20,8 +20,10 @@ public partial class MainPage : ContentPage
     private readonly Random _random = new();
     private readonly IServiceProvider _services;
     private bool _isSyncing;
+    private bool _isDatabaseReady;
 
     public bool TwoColumnList { get; set; } = false;
+    public bool IsDatabaseReady => _isDatabaseReady;
     
     public MainPage()
     {
@@ -30,6 +32,7 @@ public partial class MainPage : ContentPage
         BindingContext = this;
         // keep filtered view in sync with the store
         CardStore.Cards.CollectionChanged += CardStore_CardsChanged;
+        CardStore.CardsRefreshed += CardStore_CardsRefreshed;
         ApplyFilter();
     }
 
@@ -39,18 +42,30 @@ public partial class MainPage : ContentPage
         set;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        TwoColumnList = SettingsStore.TwoColumnMode;
-        OnPropertyChanged(nameof(TwoColumnList));
-        ApplyFilter();
-        _ = UpdateCardsFromInternet();
+        try
+        {
+            await AppStartup.InitializationTask;
+            _isDatabaseReady = true;
+            OnPropertyChanged(nameof(IsDatabaseReady));
+            TwoColumnList = SettingsStore.TwoColumnMode;
+            OnPropertyChanged(nameof(TwoColumnList));
+            ApplyFilter();
+            _ = UpdateCardsFromInternet();
+        }
+        catch (Exception exception)
+        {
+            await DisplayAlertAsync("Startup error", exception.ToString(), "OK");
+        }
     }
 
     private async Task UpdateCardsFromInternet()
     {
-        if (_isSyncing || (!SettingsStore.UseExtendsClass && !SettingsStore.UseJsonBin))
+        if (!_isDatabaseReady || _isSyncing || (!SettingsStore.UseExtendsClass &&
+                           !SettingsStore.UseJsonBin &&
+                           !SettingsStore.UseJsonStorage))
             return;
 
         _isSyncing = true;
@@ -114,7 +129,14 @@ public partial class MainPage : ContentPage
 
     private void CardStore_CardsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        ApplyFilter();
+        if (_isDatabaseReady && !CardStore.IsReplacingCards)
+            ApplyFilter();
+    }
+
+    private void CardStore_CardsRefreshed(object? sender, EventArgs e)
+    {
+        if (_isDatabaseReady)
+            ApplyFilter();
     }
 
     private void ApplyFilter()
@@ -144,6 +166,9 @@ public partial class MainPage : ContentPage
 
     private async void OnAddCardClicked(object? sender, EventArgs e)
     {
+        if (!_isDatabaseReady)
+            return;
+
         await Shell.Current.GoToAsync(nameof(CardEditorPage));
     }
 

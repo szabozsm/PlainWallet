@@ -95,7 +95,10 @@ namespace PlainWallet.Services
             set
             {
                 if (value)
+                {
                     Current.UseJsonBin = false;
+                    Current.UseJsonStorage = false;
+                }
 
                 UpdateProperty(value, (settings, enabled) => settings.UseExtendsClass = enabled);
             }
@@ -107,9 +110,27 @@ namespace PlainWallet.Services
             set
             {
                 if (value)
+                {
                     Current.UseExtendsClass = false;
+                    Current.UseJsonStorage = false;
+                }
 
                 UpdateProperty(value, (settings, enabled) => settings.UseJsonBin = enabled);
+            }
+        }
+
+        public static bool UseJsonStorage
+        {
+            get => Current.UseJsonStorage;
+            set
+            {
+                if (value)
+                {
+                    Current.UseExtendsClass = false;
+                    Current.UseJsonBin = false;
+                }
+
+                UpdateProperty(value, (settings, enabled) => settings.UseJsonStorage = enabled);
             }
         }
 
@@ -140,6 +161,24 @@ namespace PlainWallet.Services
         {
             get => Current.JsonBinBinId;
             set => UpdateProperty(value, (settings, binId) => settings.JsonBinBinId = binId);
+        }
+
+        public static string JsonStorageApiKey
+        {
+            get => Current.JsonStorageApiKey;
+            set => UpdateProperty(value, (settings, apiKey) => settings.JsonStorageApiKey = apiKey);
+        }
+
+        public static string JsonStorageUserId
+        {
+            get => Current.JsonStorageUserId;
+            set => UpdateProperty(value, (settings, userId) => settings.JsonStorageUserId = userId);
+        }
+
+        public static string JsonStorageItemId
+        {
+            get => Current.JsonStorageItemId;
+            set => UpdateProperty(value, (settings, itemId) => settings.JsonStorageItemId = itemId);
         }
 
   public static bool TwoColumnMode

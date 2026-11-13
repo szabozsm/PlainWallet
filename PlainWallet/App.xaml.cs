@@ -1,4 +1,6 @@
-﻿namespace PlainWallet;
+﻿using PlainWallet.Services;
+
+namespace PlainWallet;
 
 public partial class App : Application
 {
@@ -16,6 +18,9 @@ public partial class App : Application
 
 		try
 		{
+			var services = IPlatformApplication.Current?.Services
+				?? throw new InvalidOperationException("MAUI application services are not available.");
+			AppStartup.Start(services);
 			return new Window(new AppShell());
 		}
 		catch (Exception exception)

@@ -41,6 +41,7 @@
             </VerticalStackLayout>
 
             <RefreshView Grid.Row="1"
+                         IsEnabled="{Binding IsDatabaseReady}"
                          Refreshing="OnCardsRefreshing">
                 <Grid RowDefinitions="*">
                     <CollectionView
@@ -144,6 +145,7 @@
 
         </Grid>
         <ImageButton Source="add.svg"
+                     IsEnabled="{Binding IsDatabaseReady}"
                      BackgroundColor="{StaticResource Primary}"
                      CornerRadius="28"
                      WidthRequest="56"

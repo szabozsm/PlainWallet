@@ -47,6 +47,7 @@ public partial class SettingsPage : ContentPage
         {
             SettingsStore.UseExtendsClass = value;
             OnPropertyChanged(nameof(UseJsonBin));
+            OnPropertyChanged(nameof(UseJsonStorage));
         }
     }
 
@@ -57,6 +58,18 @@ public partial class SettingsPage : ContentPage
         {
             SettingsStore.UseJsonBin = value;
             OnPropertyChanged(nameof(UseExtendsClass));
+            OnPropertyChanged(nameof(UseJsonStorage));
+        }
+    }
+
+    public bool UseJsonStorage
+    {
+        get => SettingsStore.UseJsonStorage;
+        set
+        {
+            SettingsStore.UseJsonStorage = value;
+            OnPropertyChanged(nameof(UseExtendsClass));
+            OnPropertyChanged(nameof(UseJsonBin));
         }
     }
 
@@ -84,6 +97,24 @@ public partial class SettingsPage : ContentPage
         set => SettingsStore.JsonBinBinId = value;
     }
 
+    public string JsonStorageApiKey
+    {
+        get => SettingsStore.JsonStorageApiKey;
+        set => SettingsStore.JsonStorageApiKey = value;
+    }
+
+    public string JsonStorageUserId
+    {
+        get => SettingsStore.JsonStorageUserId;
+        set => SettingsStore.JsonStorageUserId = value;
+    }
+
+    public string JsonStorageItemId
+    {
+        get => SettingsStore.JsonStorageItemId;
+        set => SettingsStore.JsonStorageItemId = value;
+    }
+
     private void LoadSettings()
     {
         try
@@ -99,6 +130,10 @@ public partial class SettingsPage : ContentPage
             OnPropertyChanged(nameof(JsonBinAccessKey));
             OnPropertyChanged(nameof(JsonBinBinId));
             OnPropertyChanged(nameof(UseJsonBin));
+            OnPropertyChanged(nameof(JsonStorageApiKey));
+            OnPropertyChanged(nameof(JsonStorageUserId));
+            OnPropertyChanged(nameof(JsonStorageItemId));
+            OnPropertyChanged(nameof(UseJsonStorage));
             OnPropertyChanged(nameof(TwoColumnMode));
         }
         catch (Exception ex)
@@ -113,13 +148,6 @@ public partial class SettingsPage : ContentPage
         {
             await SettingsStore.SaveAsync();
             await Shell.Current.GoToAsync("..");
-            if (UseExtendsClass || UseJsonBin)
-            {
-                var services = IPlatformApplication.Current?.Services
-                    ?? throw new InvalidOperationException("MAUI application services are not available.");
-                var importService = services.GetRequiredService<ImportService>();
-                await importService.DownloadData();
-            }
         }
         catch (Exception ex)
         {
@@ -243,6 +271,67 @@ public partial class SettingsPage : ContentPage
         }
     }
 
+    private void OnToggleJsonStorageApiKeyVisibility(object sender, EventArgs e)
+    {
+        JsonStorageApiKeyEntry.IsPassword = !JsonStorageApiKeyEntry.IsPassword;
+
+        if (sender is ImageButton imageButton)
+        {
+            imageButton.Source = JsonStorageApiKeyEntry.IsPassword ? "eye_show.svg" : "eye_hide.svg";
+        }
+    }
+
+    private async void OnShareJsonStorageCredentialsClicked(object? sender, EventArgs e)
+    {
+        if (!JsonStorageCredentialsQrCode.HasAllCredentials(
+                JsonStorageApiKey,
+                JsonStorageUserId,
+                JsonStorageItemId))
+        {
+            await DisplayAlertAsync(
+                "Missing credentials",
+                "Enter the JsonStorage.net API key, user ID, and item ID before sharing.",
+                "OK");
+            return;
+        }
+
+        var payload = JsonStorageCredentialsQrCode.Encode(
+            JsonStorageApiKey,
+            JsonStorageUserId,
+            JsonStorageItemId);
+        var qrCode = BarcodeGenerator.CreateBarcode(
+            payload,
+            ZXing.Net.Maui.BarcodeFormat.QrCode,
+            width: 1024,
+            height: 1024);
+        if (qrCode is null)
+        {
+            await DisplayAlertAsync("QR code error", "Could not create the credentials QR code.", "OK");
+            return;
+        }
+
+        await Navigation.PushAsync(new CredentialsQrCodePage(qrCode, "JsonStorage.net"));
+    }
+
+    private async void OnScanJsonStorageCredentialsClicked(object? sender, EventArgs e)
+    {
+        var scanner = new ScannerPage(async (value, _) =>
+        {
+            if (!JsonStorageCredentialsQrCode.TryDecode(value, out var credentials) || credentials is null)
+                return false;
+
+            JsonStorageApiKey = credentials.ApiKey;
+            JsonStorageUserId = credentials.UserId;
+            JsonStorageItemId = credentials.ItemId;
+            OnPropertyChanged(nameof(JsonStorageApiKey));
+            OnPropertyChanged(nameof(JsonStorageUserId));
+            OnPropertyChanged(nameof(JsonStorageItemId));
+            return true;
+        }, "Scan a PlainWallet JsonStorage.net sharing QR code.");
+
+        await Navigation.PushAsync(scanner);
+    }
+
     private void OnImage1Tapped(object sender, EventArgs e)
     {
         OneColumnRadioButton.IsChecked = true;
@@ -260,6 +349,11 @@ public partial class SettingsPage : ContentPage
     private async void OnJsonBinInfoTapped(object? sender, TappedEventArgs e)
     {
         await Navigation.PushAsync(new StorageInfoPage(StorageInfoContent.JsonBin));
+    }
+
+    private async void OnJsonStorageInfoTapped(object? sender, TappedEventArgs e)
+    {
+        await Navigation.PushAsync(new StorageInfoPage(StorageInfoContent.JsonStorage));
     }
 
 }

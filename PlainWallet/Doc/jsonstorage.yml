@@ -1,0 +1,95 @@
+openapi: 3.0.3
+info:
+  title: JsonStorage.net API
+  version: 1.0.0
+  description: REST API for storing and retrieving JSON objects on JsonStorage.net.
+servers:
+  - url: https://api.jsonstorage.net/v1
+paths:
+  /json:
+    post:
+      summary: Create a new JSON item
+      parameters:
+        - name: apiKey
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Optional API key to tie the item to your account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: JSON item created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uri:
+                    type: string
+  /json/{userId}/{itemId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Retrieve a stored JSON item
+      parameters:
+        - name: apiKey
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Stored JSON payload
+          content:
+            application/json:
+              schema:
+                type: object
+    put:
+      summary: Replace an existing JSON item
+      parameters:
+        - name: apiKey
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: JSON item updated
+    patch:
+      summary: Partially update an existing JSON item
+      parameters:
+        - name: apiKey
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: JSON item patched

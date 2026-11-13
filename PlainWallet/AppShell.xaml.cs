@@ -24,6 +24,7 @@ public partial class AppShell : Shell
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
     {
+        await AppStartup.InitializationTask;
         var settingsPage = _services.GetRequiredService<SettingsPage>();
         await Navigation.PushAsync(settingsPage);
         FlyoutIsPresented = false;
@@ -39,6 +40,7 @@ public partial class AppShell : Shell
     {
         try
         {
+            await AppStartup.InitializationTask;
             var importService = _services.GetRequiredService<ImportService>();
             var exportData = importService.GetDataToExport();
             var json = JsonSerializer.Serialize(exportData, new JsonSerializerOptions
@@ -70,6 +72,7 @@ public partial class AppShell : Shell
     {
         try
         {
+            await AppStartup.InitializationTask;
             var result = await FilePicker.Default.PickAsync(new PickOptions
             {
                 PickerTitle = "Select JSON file to import",
@@ -110,10 +113,11 @@ public partial class AppShell : Shell
     {
         try
         {
+            await AppStartup.InitializationTask;
             bool answer = await DisplayAlertAsync("Delete", "Are you sure you want to delete ALL CARDS?", "Yes", "No");
             if (answer)
             {
-                if (SettingsStore.UseExtendsClass || SettingsStore.UseJsonBin)
+                if (SettingsStore.UseExtendsClass || SettingsStore.UseJsonBin || SettingsStore.UseJsonStorage)
                 {
                     bool answer2 = await DisplayAlertAsync("Delete", "You are synchronizing your data to the cloud, that will be deleted too. Are you still sure?", "Yes", "No");
                     if (!answer2)
@@ -124,7 +128,7 @@ public partial class AppShell : Shell
                 using var db = innerScope0.ServiceProvider.GetRequiredService<CardDbContext>();
                 await db.Cards.ExecuteDeleteAsync();
                 await db.SaveChangesAsync();
-                CardStore.Initialize(_services);
+                await CardStore.InitializeAsync(_services);
             }
         }
         finally

@@ -233,6 +233,79 @@
                             </VerticalStackLayout>
                      </Border>
 
+                     <Border Stroke="{StaticResource PrimaryDark}">
+                            <VerticalStackLayout Padding="5"
+                                                 Spacing="10">
+                                   <Grid RowDefinitions="Auto,Auto"
+                                         ColumnDefinitions="Auto,*"
+                                         ColumnSpacing="0">
+                                          <CheckBox Grid.Row="0"
+                                                    Grid.Column="0"
+                                                    x:Name="JsonStorageCheckbox"
+                                                    IsChecked="{Binding UseJsonStorage, Mode=TwoWay}"/>
+                                          <Label Grid.Row="0"
+                                                 Grid.Column="1"
+                                                 Text="Use jsonstorage.net for sharing"
+                                                 VerticalOptions="Center"/>
+                                          <Label Grid.Row="1"
+                                                 Grid.Column="1"
+                                                 Text="What's this?"
+                                                 FontSize="12"
+                                                 TextColor="{StaticResource Primary}"
+                                                 TextDecorations="Underline">
+                                                 <Label.GestureRecognizers>
+                                                        <TapGestureRecognizer Tapped="OnJsonStorageInfoTapped"/>
+                                                 </Label.GestureRecognizers>
+                                          </Label>
+                                   </Grid>
+                                   <VerticalStackLayout Spacing="0"
+                                                        IsVisible="{Binding Source={x:Reference JsonStorageCheckbox}, Path=IsChecked}">
+                                          <Label Text="API key"/>
+                                          <Grid ColumnDefinitions="*,Auto"
+                                                ColumnSpacing="0">
+                                                 <Entry x:Name="JsonStorageApiKeyEntry"
+                                                        Grid.Column="0"
+                                                        IsPassword="true"
+                                                        Text="{Binding JsonStorageApiKey, Mode=TwoWay}"
+                                                        Placeholder="Enter API key"/>
+                                                 <ImageButton Grid.Column="1"
+                                                              Source="eye_show.svg"
+                                                              HeightRequest="20"
+                                                              WidthRequest="20"
+                                                              Clicked="OnToggleJsonStorageApiKeyVisibility"/>
+                                          </Grid>
+                                          <Label Text="User ID"
+                                                 Margin="0,20,0,0"/>
+                                          <Entry Text="{Binding JsonStorageUserId, Mode=TwoWay}"
+                                                 Placeholder="Filled in when a resource is created"/>
+                                          <Label Text="Item ID"
+                                                 Margin="0,20,0,0"/>
+                                          <Entry Text="{Binding JsonStorageItemId, Mode=TwoWay}"
+                                                 Placeholder="Filled in when a resource is created"/>
+                                          <HorizontalStackLayout HorizontalOptions="Center"
+                                                                 Spacing="12"
+                                                                 Margin="0,16,0,0">
+                                                 <Button x:Name="ShareJsonStorageCredentialsButton"
+                                                         AutomationId="ShareJsonStorageCredentialsButton"
+                                                         Text="Share"
+                                                         ImageSource="share_small.png"
+                                                         ContentLayout="Left,8"
+                                                         Background="{StaticResource StorageActionButtonBackground}"
+                                                         TextColor="{StaticResource Black}"
+                                                         Clicked="OnShareJsonStorageCredentialsClicked"/>
+                                                 <Button x:Name="ScanJsonStorageCredentialsButton"
+                                                         AutomationId="ScanJsonStorageCredentialsButton"
+                                                         Text="Scan"
+                                                         ImageSource="qr_scan_small.png"
+                                                         ContentLayout="Left,8"
+                                                         Background="{StaticResource StorageActionButtonBackground}"
+                                                         TextColor="{StaticResource Black}"
+                                                         Clicked="OnScanJsonStorageCredentialsClicked"/>
+                                          </HorizontalStackLayout>
+                                   </VerticalStackLayout>
+                            </VerticalStackLayout>
+                     </Border>
+
                      <HorizontalStackLayout HorizontalOptions="Center"
                                             Spacing="10"
                                             Margin="0,30">

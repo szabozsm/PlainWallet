@@ -14,6 +14,10 @@ public class Settings : INotifyPropertyChanged
     private bool _useJsonBin;
     private string _jsonBinAccessKey = "";
     private string _jsonBinBinId = "";
+    private bool _useJsonStorage;
+    private string _jsonStorageApiKey = "";
+    private string _jsonStorageUserId = "";
+    private string _jsonStorageItemId = "";
     private bool _twoColumnMode;
     private bool _wifiOnlyForExtendsClass;
     private string _logoSyncEtag = string.Empty;
@@ -75,6 +79,50 @@ public class Settings : INotifyPropertyChanged
             if (_jsonBinBinId == value) return;
             _jsonBinBinId = value;
             OnPropertyChanged(nameof(JsonBinBinId));
+        }
+    }
+
+    public bool UseJsonStorage
+    {
+        get => _useJsonStorage;
+        set
+        {
+            if (_useJsonStorage == value) return;
+            _useJsonStorage = value;
+            OnPropertyChanged(nameof(UseJsonStorage));
+        }
+    }
+
+    public string JsonStorageApiKey
+    {
+        get => _jsonStorageApiKey;
+        set
+        {
+            if (_jsonStorageApiKey == value) return;
+            _jsonStorageApiKey = value;
+            OnPropertyChanged(nameof(JsonStorageApiKey));
+        }
+    }
+
+    public string JsonStorageUserId
+    {
+        get => _jsonStorageUserId;
+        set
+        {
+            if (_jsonStorageUserId == value) return;
+            _jsonStorageUserId = value;
+            OnPropertyChanged(nameof(JsonStorageUserId));
+        }
+    }
+
+    public string JsonStorageItemId
+    {
+        get => _jsonStorageItemId;
+        set
+        {
+            if (_jsonStorageItemId == value) return;
+            _jsonStorageItemId = value;
+            OnPropertyChanged(nameof(JsonStorageItemId));
         }
     }
 

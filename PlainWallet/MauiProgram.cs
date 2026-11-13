@@ -45,6 +45,7 @@ public static class MauiProgram
 		var dbPath = Path.Combine(FileSystem.AppDataDirectory, "cards.db");
 		builder.Services.AddTransient<IExtendsClassClient, ExtendsClassClient>();
 		builder.Services.AddTransient<JsonBinClient>();
+		builder.Services.AddTransient<JsonStorageClient>();
 		builder.Services.AddTransient<ImportService>();
 		builder.Services.AddDbContext<CardDbContext>(options => options.UseSqlite($"Data Source={dbPath}")
 #if DEBUG
@@ -58,25 +59,6 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
-		var app = builder.Build();
-
-		try
-		{
-			using (var scope = app.Services.CreateScope())
-			{
-				var dbContext = scope.ServiceProvider.GetRequiredService<CardDbContext>();
-				dbContext.Database.Migrate();
-			}
-
-			SettingsStore.Initialize(app.Services);
-			CardStore.Initialize(app.Services);
-			_ = Task.Run(async () => await LogoSyncService.TryDownloadAsync());
-		}
-		catch (Exception exception)
-		{
-			ExceptionReporter.Report(exception, "Startup database error");
-		}
-
-		return app;
+		return builder.Build();
 	}
 }

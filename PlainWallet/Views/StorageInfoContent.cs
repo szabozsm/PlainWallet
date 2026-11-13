@@ -154,4 +154,24 @@ internal static class StorageInfoContent
         </body>
         </html>
         """;
+
+    internal const string JsonStorage = """
+        <!doctype html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>JsonStorage.net Sync</title>
+            <style>
+                body { font-family: Arial, Helvetica, sans-serif; color: #202124; line-height: 1.5; margin: 0; padding: 16px; }
+                h1 { color: #1a73e8; }
+            </style>
+        </head>
+        <body>
+            <h1>How JsonStorage.net syncing works</h1>
+            <p>PlainWallet stores your card data as JSON at JsonStorage.net. Create an API key on <a href="https://jsonstorage.net">jsonstorage.net</a> and enter it here. Leave the user ID and item ID blank on your first device; the app creates a resource and fills in both IDs. Enter the same API key and IDs on other devices, or use Share and Scan to transfer them.</p>
+            <p><strong>Privacy:</strong> The JsonStorage.net API stores the JSON supplied by PlainWallet. Do not use this option for sensitive information unless you have independently protected your data.</p>
+        </body>
+        </html>
+        """;
 }
