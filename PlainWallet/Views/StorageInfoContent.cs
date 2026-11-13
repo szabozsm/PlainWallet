@@ -156,22 +156,138 @@ internal static class StorageInfoContent
         """;
 
     internal const string JsonStorage = """
-        <!doctype html>
-        <html lang="en">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>JsonStorage.net Sync</title>
-            <style>
-                body { font-family: Arial, Helvetica, sans-serif; color: #202124; line-height: 1.5; margin: 0; padding: 16px; }
-                h1 { color: #1a73e8; }
-            </style>
-        </head>
-        <body>
-            <h1>How JsonStorage.net syncing works</h1>
-            <p>PlainWallet stores your card data as JSON at JsonStorage.net. Create an API key on <a href="https://jsonstorage.net">jsonstorage.net</a> and enter it here. Leave the user ID and item ID blank on your first device; the app creates a resource and fills in both IDs. Enter the same API key and IDs on other devices, or use Share and Scan to transfer them.</p>
-            <p><strong>Privacy:</strong> The JsonStorage.net API stores the JSON supplied by PlainWallet. Do not use this option for sensitive information unless you have independently protected your data.</p>
-        </body>
-        </html>
+            <!doctype html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>How Syncing Works</title>
+                <style>
+                    body {
+                        font-family: Arial, Helvetica, sans-serif;
+                        color: #202124;
+                        line-height: 1.5;
+                        margin: 0;
+                        padding: 16px;
+                    }
+                    .container {
+                        max-width: 700px;
+                        margin: 0 auto;
+                    }
+                    h1 {
+                        color: #1a73e8;
+                    }
+                    .field-section {
+                        margin-bottom: 20px;
+                    }
+                    .field-title {
+                        font-weight: bold;
+                        font-size: 16px;
+                        color: #202124;
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                    }
+                    .highlight {
+                        background: #e8f0fe;
+                        color: #1a73e8;
+                        padding: 1px 6px;
+                        border-radius: 4px;
+                        font-weight: bold;
+                    }
+                    .code {
+                        display: block;
+                        background: #f1f3f4;
+                        padding: 8px 12px;
+                        border-radius: 4px;
+                        font-family: Consolas, Menlo, monospace;
+                        font-size: 13px;
+                        word-break: break-all;
+                        margin: 8px 0;
+                    }
+                    .step-list li {
+                        margin-bottom: 8px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <h1>🔄 How Syncing Works</h1>
+                    <p>This app allows you to sync your data across multiple devices for free. Instead of saving your data on a public server, you save it as an item in your own account on <strong>jsonStorage.net</strong>, which can only be changed with your personal API key.</p>
+                    <p>To make this work, the app uses three settings:</p>
+
+                    <div class="field-section">
+                        <div class="field-title">🔑 1. API Key</div>
+                        <ul>
+                            <li><strong>What it is:</strong> Your personal key that gives the app permission to read and write your stored data.</li>
+                            <li><strong>How to get it:</strong>
+                                <ol>
+                                    <li>Go to <a href="https://app.jsonstorage.net">app.jsonStorage.net</a> and create a free account (or log in, you can also sign in with Google).</li>
+                                    <li>Open the <strong>API Keys</strong> section from the menu.</li>
+                                    <li>Choose to create a new key and give it a name, for example "PlainWallet Sync".</li>
+                                    <li>Enable these three permissions on the key: <strong>Read items</strong>, <strong>Create items</strong> and <strong>Modify items</strong>, then save it.</li>
+                                    <li>Copy the new key and paste it into the <strong>API Key</strong> field in the app.</li>
+                                </ol>
+                            </li>
+                            <li><strong>Why it's needed:</strong> This tells jsonStorage.net that the request comes from you, and that the data belongs to your free account, so you never have to pay for syncing.</li>
+                            <li><strong>Keep it private:</strong> Anyone who has this key can change your synced data. Do not share it. If it leaks, delete it on jsonStorage.net and create a new one.</li>
+                        </ul>
+                    </div>
+
+                    <div class="field-section">
+                        <div class="field-title">👤 2. User id</div>
+                        <ul>
+                            <li><strong>What it is:</strong> The unique id of your jsonStorage.net account. It is part of the address of your stored data.</li>
+                            <li><strong>How to get it:</strong>
+                                <ul>
+                                    <li><strong>On your first device:</strong> Leave this blank. The app fills it in automatically after the first sync.</li>
+                                    <li><strong>On your other devices:</strong> Copy the exact User id from your first device.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="field-section">
+                        <div class="field-title">📦 3. Item id</div>
+                        <ul>
+                            <li><strong>What it is:</strong> The unique id of the item that holds your synced data.</li>
+                            <li><strong>How to get it:</strong>
+                                <ul>
+                                    <li><strong>On your first device:</strong> Leave this blank. The app creates a new item for you and fills it in automatically after the first sync.</li>
+                                    <li><strong>On your other devices:</strong> Copy the exact Item id from your first device to link them together.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h2>🚀 Quick Setup Summary</h2>
+                    <ol class="step-list">
+                        <li><strong>On Device 1:</strong> Paste your <span class="highlight">API Key</span> and leave <span class="highlight">User id</span> and <span class="highlight">Item id</span> blank. Tap "Apply" and run the first sync.</li>
+                        <li><strong>On Device 2+:</strong> Copy the <span class="highlight">API Key</span>, <span class="highlight">User id</span> and <span class="highlight">Item id</span> from your first device. Paste them in and tap "Apply".</li>
+                    </ol>
+
+                    <h2>✨ After the First Sync (Recommended)</h2>
+                    <p>Once the first sync is done, a new item has been created in your jsonStorage.net account. It is not absolutely necessary, but it is better to tidy it up:</p>
+                    <ol class="step-list">
+                        <li>Go to <a href="https://app.jsonstorage.net">app.jsonStorage.net</a> and open the <strong>Items</strong> section.</li>
+                        <li>Find the newly created item and click the <strong>pen icon</strong> ✏️ on the right side of the item to open it.</li>
+                        <li>Give the item a recognizable <strong>name</strong>, for example "PlainWallet".</li>
+                        <li>Make sure the <strong>Public Access</strong> switch is turned <strong>off</strong>. This keeps the item private, so only requests that use your API key can read it.</li>
+                    </ol>
+
+                    <h2>🔍 Need to Find Your User id and Item id Again?</h2>
+                    <p>If you lost them, or you want to set up a new device and cannot reach your first one, you can find both ids on jsonStorage.net:</p>
+                    <ol class="step-list">
+                        <li>Go to <a href="https://app.jsonstorage.net">app.jsonStorage.net</a>, log in and open the <strong>Items</strong> section.</li>
+                        <li>Find your item (for example the one you named "PlainWallet") and click the <strong>pen icon</strong> ✏️ on the right side of the item to open it.</li>
+                        <li>Scroll down to the <strong>API Access</strong> section. The <strong>Get JSON</strong> box shows the address of your item, in this format:
+                            <span class="code">https://api.jsonstorage.net/v1/json/<strong>USER_ID</strong>/<strong>ITEM_ID</strong>?apiKey=...</span>
+                        </li>
+                        <li>The first code after <code>/json/</code> is your <span class="highlight">User id</span>. The second code, after the slash and before the <code>?apiKey</code> part, is your <span class="highlight">Item id</span>.</li>
+                        <li>Paste them into the <strong>User id</strong> and <strong>Item id</strong> fields of the app, together with your <strong>API Key</strong>, and tap "Apply".</li>
+                    </ol>
+                </div>
+            </body>
+            </html>
         """;
 }

@@ -31,7 +31,7 @@ public class MembershipCard : INotifyPropertyChanged
 
     private const int MaxStoredSize = 128;
 
-    private Color _backgroundColor = Colors.LightGray;
+    private Color _backgroundColor = Color.FromArgb("#D3D3D3");
     private Guid _id = Guid.NewGuid();
     private int _barcodeTypeValue;
     private string _cardNumber = string.Empty;
@@ -302,11 +302,10 @@ public class MembershipCard : INotifyPropertyChanged
             };
             using var font = new SKFont(SKTypeface.Default, 0.50f * size);
             var textWidth = font.MeasureText(text);
-            var textHeight = font.Metrics.Descent - font.Metrics.Ascent;
 
             // Center the text
             var x = (size / 2) - (textWidth / 2);
-            var y = (size / 2) + (textHeight / 2);
+            var y = (size / 2f) - ((font.Metrics.Ascent + font.Metrics.Descent) / 2f);
 
             canvas.DrawText(text, x, y, font, textPaint);
 

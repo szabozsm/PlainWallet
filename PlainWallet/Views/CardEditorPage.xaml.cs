@@ -197,7 +197,7 @@ public partial class CardEditorPage : ContentPage
             _editingCard.Name = Name?.Trim() ?? string.Empty;
             _editingCard.CardNumber = CardNumber?.Trim() ?? string.Empty;
             _editingCard.Notes = Notes?.Trim() ?? string.Empty;
-            _editingCard.BackgroundColor = SelectedColor0 ?? Colors.Gray;
+            _editingCard.BackgroundColor = SelectedColor0 ?? Colors.LightGray;
             _editingCard.BarcodeType = SelectedBarcodeType?.Format ?? ZXing.Net.Maui.BarcodeFormat.Code128;
             _editingCard.LogoUri = SelectedLogoUri;
             _editingCard.LogoUrl = SelectedLogoUrl;
@@ -223,7 +223,7 @@ public partial class CardEditorPage : ContentPage
                 Name = Name?.Trim() ?? string.Empty,
                 CardNumber = CardNumber?.Trim() ?? string.Empty,
                 Notes = Notes?.Trim() ?? string.Empty,
-                BackgroundColor = SelectedColor0 ?? Colors.Gray,
+                BackgroundColor = SelectedColor0 ?? Colors.LightGray,
                 BarcodeType = SelectedBarcodeType?.Format ?? ZXing.Net.Maui.BarcodeFormat.Code128,
                 LogoUri = SelectedLogoUri,
                 LogoUrl = SelectedLogoUrl,
