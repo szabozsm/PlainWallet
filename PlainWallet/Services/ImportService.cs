@@ -116,20 +116,30 @@ public class ImportService
                         : second is not null && first.AsSpan().SequenceEqual(second);
         }
 
-        public async Task UploadData()
+        public Task UploadData()
         {
-                if (SettingsStore.UseJsonBin)
+                return GetSelectedStorageProvider() switch
                 {
-                        await UploadJsonBinData();
-                        return;
-                }
+                        StorageProvider.ExtendsClass => UploadExtendsClassData(),
+                        StorageProvider.JsonBin => UploadJsonBinData(),
+                        StorageProvider.JsonStorage => UploadJsonStorageData(),
+                        _ => throw new InvalidOperationException("Unknown storage provider.")
+                };
+        }
 
-                if (SettingsStore.UseJsonStorage)
+        public Task DownloadData()
+        {
+                return GetSelectedStorageProvider() switch
                 {
-                        await UploadJsonStorageData();
-                        return;
-                }
+                        StorageProvider.ExtendsClass => DownloadExtendsClassData(),
+                        StorageProvider.JsonBin => DownloadJsonBinData(),
+                        StorageProvider.JsonStorage => DownloadJsonStorageData(),
+                        _ => throw new InvalidOperationException("Unknown storage provider.")
+                };
+        }
 
+        private async Task UploadExtendsClassData()
+        {
                 try
                 {
                         var data = GetDataToExport();
@@ -142,24 +152,12 @@ public class ImportService
                 }
                 catch (Exception ex)
                 {
-                                await Toast.Make($"Failed to upload data to extendsclass.com: {ex.Message}", ToastDuration.Long).Show();
+                        await Toast.Make($"Failed to upload data to extendsclass.com: {ex.Message}", ToastDuration.Long).Show();
                 }
         }
 
-        public async Task DownloadData()
+        private async Task DownloadExtendsClassData()
         {
-                if (SettingsStore.UseJsonBin)
-                {
-                        await DownloadJsonBinData();
-                        return;
-                }
-
-                if (SettingsStore.UseJsonStorage)
-                {
-                        await DownloadJsonStorageData();
-                        return;
-                }
-
                 try
                 {
                         string bucketId = await GetBucketId();
@@ -179,8 +177,23 @@ public class ImportService
                 }
                 catch (Exception ex)
                 {
-                                await Toast.Make($"Failed to download data from extendsclass.com: {ex.Message}", ToastDuration.Long).Show();
+                        await Toast.Make($"Failed to download data from extendsclass.com: {ex.Message}", ToastDuration.Long).Show();
                 }
+        }
+
+        private static StorageProvider GetSelectedStorageProvider() =>
+                (SettingsStore.UseJsonBin, SettingsStore.UseJsonStorage) switch
+                {
+                        (true, _) => StorageProvider.JsonBin,
+                        (false, true) => StorageProvider.JsonStorage,
+                        _ => StorageProvider.ExtendsClass
+                };
+
+        private enum StorageProvider
+        {
+                ExtendsClass,
+                JsonBin,
+                JsonStorage
         }
 
         private async Task UploadJsonBinData()
