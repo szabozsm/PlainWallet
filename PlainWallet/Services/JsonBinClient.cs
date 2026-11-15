@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.Maui.Networking;
 
 namespace PlainWallet.Services;
 
@@ -11,7 +10,7 @@ public sealed class JsonBinClient
 
     public async Task<string> CreateBinAsync(object record, string accessKey)
     {
-        EnsureWifiConnection();
+        WifiOnlySyncGuard.EnsureAllowed();
         using var request = CreateRequest(HttpMethod.Post, $"{BaseUrl}/b", accessKey);
         request.Content = JsonContent.Create(record);
 
@@ -32,7 +31,7 @@ public sealed class JsonBinClient
 
     public async Task UpdateBinAsync(object record, string binId, string accessKey)
     {
-        EnsureWifiConnection();
+        WifiOnlySyncGuard.EnsureAllowed();
         var uri = $"{BaseUrl}/b/{Uri.EscapeDataString(binId)}";
         using var request = CreateRequest(HttpMethod.Put, uri, accessKey);
         request.Content = JsonContent.Create(record);
@@ -43,7 +42,7 @@ public sealed class JsonBinClient
 
     public async Task<string> GetBinRecordAsync(string binId, string accessKey)
     {
-        EnsureWifiConnection();
+        WifiOnlySyncGuard.EnsureAllowed();
         var uri = $"{BaseUrl}/b/{Uri.EscapeDataString(binId)}";
         using var request = CreateRequest(HttpMethod.Get, uri, accessKey);
         using var response = await HttpClient.SendAsync(request);
@@ -69,14 +68,5 @@ public sealed class JsonBinClient
         var request = new HttpRequestMessage(method, uri);
         request.Headers.Add("X-Access-Key", accessKey);
         return request;
-    }
-
-    private static void EnsureWifiConnection()
-    {
-        if (SettingsStore.WifiOnlyForExtendsClass &&
-            !Connectivity.Current.ConnectionProfiles.Contains(ConnectionProfile.WiFi))
-        {
-            throw new WifiOnlySyncSkippedException();
-        }
     }
 }

@@ -279,6 +279,9 @@ public class ImportService
                                         SettingsStore.JsonStorageApiKey);
                         }
                 }
+                catch (WifiOnlySyncSkippedException)
+                {
+                }
                 catch (Exception ex)
                 {
                         await Toast.Make($"Failed to upload data to JsonStorage.net: {ex.Message}", ToastDuration.Long).Show();
@@ -307,6 +310,9 @@ public class ImportService
                                 SettingsStore.JsonStorageItemId,
                                 SettingsStore.JsonStorageApiKey);
                         await ImportData(json);
+                }
+                catch (WifiOnlySyncSkippedException)
+                {
                 }
                 catch (Exception ex)
                 {

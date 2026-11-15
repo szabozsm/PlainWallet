@@ -12,6 +12,7 @@ public sealed class JsonStorageClient
 
     public async Task<JsonStorageResourceIds> CreateAsync(object record, string apiKey)
     {
+        WifiOnlySyncGuard.EnsureAllowed();
         var uri = AddApiKey(new Uri(BaseUrl), apiKey, required: true);
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
@@ -34,6 +35,7 @@ public sealed class JsonStorageClient
 
     public async Task UpdateAsync(object record, string userId, string itemId, string apiKey)
     {
+        WifiOnlySyncGuard.EnsureAllowed();
         var uri = AddApiKey(CreateResourceUri(userId, itemId), apiKey, required: true);
         using var request = new HttpRequestMessage(HttpMethod.Put, uri)
         {
@@ -45,6 +47,7 @@ public sealed class JsonStorageClient
 
     public async Task<string> GetAsync(string userId, string itemId, string apiKey)
     {
+        WifiOnlySyncGuard.EnsureAllowed();
         var uri = AddApiKey(CreateResourceUri(userId, itemId), apiKey, required: false);
         using var response = await HttpClient.GetAsync(uri);
         response.EnsureSuccessStatusCode();
