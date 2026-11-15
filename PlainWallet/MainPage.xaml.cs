@@ -24,7 +24,7 @@ public partial class MainPage : ContentPage
 
     public bool TwoColumnList { get; set; } = false;
     public bool IsDatabaseReady => _isDatabaseReady;
-    
+
     public MainPage()
     {
         _services = IPlatformApplication.Current?.Services ?? throw new InvalidOperationException("MAUI application services are not available.");
@@ -57,6 +57,9 @@ public partial class MainPage : ContentPage
         }
         catch (Exception exception)
         {
+            // Android.Util.Log.Error("io.github.szabozsm.plainwallet", $"Unhandled application error: {exception}");
+            // System.Diagnostics.Debug.WriteLine($"Unhandled application error: {exception}");
+
             await DisplayAlertAsync("Startup error", exception.ToString(), "OK");
         }
     }

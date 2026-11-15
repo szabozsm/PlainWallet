@@ -27,6 +27,8 @@ public class MainActivity : MauiAppCompatActivity
 
 	internal static void ShowUnhandledException(Exception exception)
 	{
+		// Android.Util.Log.Error("io.github.szabozsm.plainwallet", $"Unhandled application error: {exception}");
+		// System.Diagnostics.Debug.WriteLine($"Unhandled application error: {exception}");
 		var activity = _current;
 		if (activity is null)
 		{

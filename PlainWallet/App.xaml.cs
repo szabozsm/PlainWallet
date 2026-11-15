@@ -7,7 +7,7 @@ public partial class App : Application
 	public App()
 	{
 		InitializeComponent();
-		
+
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
@@ -25,6 +25,8 @@ public partial class App : Application
 		}
 		catch (Exception exception)
 		{
+			// Android.Util.Log.Error("io.github.szabozsm.plainwallet", $"Unhandled application error: {exception}");
+			// System.Diagnostics.Debug.WriteLine($"Unhandled application error: {exception}");
 			return new Window(new StartupErrorPage("Startup error", exception));
 		}
 	}
